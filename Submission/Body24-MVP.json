@@ -1,0 +1,14 @@
+{
+  "tag": "v0.1.0-mvp",
+  "app": "Body24",
+  "platform": "PICO Android APK",
+  "apk_filename": "Body24 MVP-Pico.apk",
+  "apk_bytes": 91716734,
+  "apk_sha256": "99e3125053aa15b54461c82bfc9dd7ff87bd859ce3e11d0005698225454d0774",
+  "unity_build_guid": "ce9b73625a8c44e08edfbd7fa3246adc",
+  "unity_editor": "6000.3.14f1",
+  "build_result": "Succeeded",
+  "build_errors": 0,
+  "build_scene": "Assets/Body24/Scenes/Body24.unity",
+  "provenance": "Embedded APK build GUID matches the latest successful Unity build report. Runtime source and scenes were last modified before this build. APK is supplied separately; generated builds and signing keys are excluded from Git."
+}

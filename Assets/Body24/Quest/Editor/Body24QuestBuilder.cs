@@ -50,13 +50,44 @@ namespace Body24.Editor
             if (!AssetDatabase.CopyAsset(Body24Builder.ScenePath, ScenePath))
                 throw new InvalidOperationException("Could not copy the PICO scene.");
             var copy = EditorSceneManager.OpenScene(ScenePath);
+            ConfigureQuestScene(copy);
+        }
+
+        [MenuItem("BODY 24/Quest 3/Sync latest gameplay into Quest scene")]
+        public static void SyncLatestScene()
+        {
+            RequireEditMode();
+            foreach (var scene in Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt))
+                if (scene.isDirty) throw new InvalidOperationException("Save your current scene before syncing the Quest copy.");
+            var setup = EditorSceneManager.GetSceneManagerSetup();
+            if (File.Exists(ScenePath))
+            {
+                string backup = "Backups/BeforeQuestSync/Body24Quest3-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + ".unity";
+                Directory.CreateDirectory(Path.GetDirectoryName(backup));
+                File.Copy(ScenePath, backup);
+                Debug.Log("Previous Quest scene backed up to " + backup);
+            }
+            try
+            {
+                var source = EditorSceneManager.OpenScene(Body24Builder.ScenePath);
+                if (!EditorSceneManager.SaveScene(source, ScenePath, true))
+                    throw new IOException("Could not copy the latest gameplay scene into the Quest scene.");
+                ConfigureQuestScene(EditorSceneManager.OpenScene(ScenePath));
+            }
+            finally { EditorSceneManager.RestoreSceneManagerSetup(setup); }
+        }
+
+        static void ConfigureQuestScene(Scene copy)
+        {
             var roots = copy.GetRootGameObjects();
             // Only remove SDK components from this scene instance, never from shared prefabs.
             foreach (var component in roots.SelectMany(g => g.GetComponentsInChildren<MonoBehaviour>(true)).ToArray())
                 if (component && component.GetType().Namespace != null && component.GetType().Namespace.StartsWith("ByteDance.PICO"))
                 { Undo.DestroyObjectImmediate(component); }
             var input = roots.SelectMany(g => g.GetComponentsInChildren<TrackedHands>(true)).Single();
-            Undo.AddComponent<QuestOpenXRHands>(input.gameObject).input = input;
+            var adapter = input.GetComponent<QuestOpenXRHands>();
+            if (!adapter) adapter = Undo.AddComponent<QuestOpenXRHands>(input.gameObject);
+            adapter.input = input;
             var origin = roots.SelectMany(g => g.GetComponentsInChildren<XROrigin>(true)).Single();
             origin.name = "BODY24 Quest 3 OpenXR Origin";
             origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Floor;

@@ -26,9 +26,10 @@ MonoBehaviour:
   floorHeight: 0
   minimumHeight: 1.1
   maximumHeight: 2.2
-  minimumLaneHalfWidth: 0.22
-  maximumLaneHalfWidth: 0.34
+  minimumLaneHalfWidth: 0.18
+  maximumLaneHalfWidth: 0.22
   operatorReach: 0.3
+  operatorLaneGap: 0.05
   headRiseLimit: 0.38
   headDropLimit: 0.3
   backwardLimit: 0.5
@@ -42,3 +43,5 @@ MonoBehaviour:
   ink: {r: 0.035, g: 0.065, b: 0.085, a: 0.97}
   mint: {r: 0.35, g: 1, b: 0.73, a: 1}
   gold: {r: 1, g: 0.78, b: 0.27, a: 1}
+  selectedFill: {r: 0.07, g: 0.28, b: 0.25, a: 0.98}
+  combinedFill: {r: 0.38, g: 0.28, b: 0.56, a: 0.98}

@@ -9,8 +9,8 @@ namespace Body24
 {
     public struct HandSample
     {
-        public bool valid, openPalmUp, ok;
-        public Vector3 palm, tip;
+        public bool valid, openPalmUp, ok, pinching;
+        public Vector3 palm, tip, pinchPosition;
     }
     [DefaultExecutionOrder(-50)]
     public class TrackedHands : MonoBehaviour
@@ -32,6 +32,7 @@ namespace Body24
         public bool ExitPressed => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
         public Transform playFrame;
         public float laneWidth = .26f;
+        [System.NonSerialized] public float playzoneDepth = 1.7f;
         public bool placed;
         [System.NonSerialized] public Transform fingerSelectionPlane;
         public bool useInjectedInput;
@@ -128,6 +129,9 @@ namespace Body24
             sample.palm = trackingSpace.TransformPoint((joints[12].pose.Position.ToVector3() + joints[17].pose.Position.ToVector3()) * .5f);
             sample.tip = trackingSpace.TransformPoint(joints[10].pose.Position.ToVector3());
             var thumb = trackingSpace.TransformPoint(joints[5].pose.Position.ToVector3());
+            sample.pinchPosition = (thumb + sample.tip) * .5f;
+            bool wasPinching = Hands[type == HandType.HandLeft ? 0 : 1].pinching;
+            sample.pinching = Vector3.Distance(thumb, sample.tip) < (wasPinching ? .035f : .024f);
             var wrist = trackingSpace.TransformPoint(joints[1].pose.Position.ToVector3());
             var middleTip = trackingSpace.TransformPoint(joints[15].pose.Position.ToVector3());
             var ringTip = trackingSpace.TransformPoint(joints[20].pose.Position.ToVector3());
@@ -165,17 +169,42 @@ namespace Body24
             head.transform.rotation = rotation * Quaternion.Euler((simulatedPlank ? 62 : 40) + simulatorLook.y, simulatorLook.x, 0);
             for (int i = 0; i < 2; i++)
             {
-                Vector3 p = origin + rotation * new Vector3((i == 0 ? -1 : 1) * laneWidth, simulatedPlank ? .04f : 1.25f, simulatedPlank ? .44f : .55f);
+                Vector3 p = origin + rotation * new Vector3((i == 0 ? -1 : 1) * laneWidth, simulatedPlank ? .04f : 0, simulatedPlank ? PlayzoneView.LaneCenterDepth(playzoneDepth) : .55f);
+                if (!simulatedPlank) p.y = head.transform.position.y - .1f;
                 Hands[i] = new HandSample { valid = HeadValid, palm = p, tip = p, openPalmUp = true, ok = kb != null && kb.oKey.isPressed };
             }
             int selecting = kb != null && kb.leftShiftKey.isPressed ? 1 : 0;
             if (mouse != null && mouse.leftButton.isPressed)
             {
                 Ray ray = head.ScreenPointToRay(mouse.position.ReadValue());
-                var selectionPlane = fingerSelectionPlane ? new Plane(fingerSelectionPlane.forward, fingerSelectionPlane.position) : new Plane(Vector3.up, new Vector3(0, config.floorHeight + Body24App.PlayzoneFloorLift, 0));
+                var selectionPlane = fingerSelectionPlane ? new Plane(fingerSelectionPlane.forward, fingerSelectionPlane.position) : new Plane(Vector3.up, placed && playFrame ? playFrame.position : new Vector3(0, config.floorHeight + Body24App.PlayzoneFloorLift, 0));
                 if (selectionPlane.Raycast(ray, out float d))
                 {
                     var h = Hands[selecting]; h.palm = h.tip = ray.GetPoint(d); Hands[selecting] = h;
+                }
+            }
+            // Middle mouse simulates a pinch on the vertical handle plane; Shift selects the right hand.
+            if (mouse != null && mouse.middleButton.isPressed && playFrame)
+            {
+                Ray ray = head.ScreenPointToRay(mouse.position.ReadValue());
+                var plane = new Plane(playFrame.forward,playFrame.TransformPoint(new Vector3(0,0,playzoneDepth*.75f)));
+                var app=GetComponent<Body24App>();
+                if(app && app.State==AppState.Settings && (!app.heightAdjuster || !app.heightAdjuster.IsDragging))
+                {
+                    bool nearHeight=false;
+                    if((!app.operatorAdjuster || !app.operatorAdjuster.IsDragging) && plane.Raycast(ray,out float verticalDistance))
+                        for(int i=0;i<2;i++)
+                        {
+                            var start=app.heightAdjuster.HandleBase(i);var hit=ray.GetPoint(verticalDistance);
+                            var closest=new Vector3(start.x,Mathf.Clamp(hit.y,start.y,start.y+PlayzoneHeightAdjuster.HandleHeight),start.z);
+                            nearHeight|=Vector3.Distance(hit,closest)<.03f;
+                        }
+                    if(!nearHeight) plane=new Plane(Vector3.up,playFrame.position);
+                }
+                if (plane.Raycast(ray,out float distance))
+                {
+                    var h=Hands[selecting]; h.pinching=true; h.pinchPosition=ray.GetPoint(distance);
+                    h.palm=h.tip=h.pinchPosition; Hands[selecting]=h;
                 }
             }
             if (kb != null)

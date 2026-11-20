@@ -24,7 +24,8 @@ MonoBehaviour:
     probeSamplingDebugMesh: {fileID: 0}
     probeSamplingDebugTexture: {fileID: 0}
     probeVolumeBlendStatesCS: {fileID: 0}
-  m_RendererFeatures: []
+  m_RendererFeatures:
+  - {fileID: 7388002020357109595}
   m_RendererFeatureMap: 
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
@@ -54,3 +55,20 @@ MonoBehaviour:
   m_DepthTextureFormat: 0
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 0
+--- !u!114 &7388002020357109595
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 376c7a26edf2f5e4ba61a2ff9d5efe75, type: 3}
+  m_Name: Half Resolution Bloom
+  m_EditorClassIdentifier: Assembly-CSharp::Body24.HalfResolutionBloomFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: ba847351adf5ee247bcc4ac0616eb823, type: 3}
+  threshold: 1
+  intensity: 0.35
+  radius: 3

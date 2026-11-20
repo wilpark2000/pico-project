@@ -12,8 +12,9 @@ namespace Body24
         public float sampleSeconds = 1.5f, maximumSampleMotion = .06f;
         public int minimumSampleCount = 15;
         public float floorHeight = 0, minimumHeight = 1.1f, maximumHeight = 2.2f;
-        public float minimumLaneHalfWidth = .22f, maximumLaneHalfWidth = .34f;
-        public float operatorReach = .30f;
+        public float minimumLaneHalfWidth = .18f, maximumLaneHalfWidth = .22f;
+        [HideInInspector] public float operatorReach = .30f; // Legacy serialized value; defaults now follow the lane edge.
+        public float operatorLaneGap = .05f;
         [Header("Presence")]
         public float headRiseLimit = .38f, headDropLimit = .30f, backwardLimit = .5f, lateralLimit = .6f;
         public float presenceGrace = .65f, presenceHysteresis = .06f;
@@ -21,5 +22,7 @@ namespace Body24
         public float followDistance = .6f, snapAngle = 20, followSpeed = 7, mergeSeconds = .35f;
         public Color ink = new Color(.035f, .065f, .085f, .97f);
         public Color mint = new Color(.35f, 1, .73f), gold = new Color(1, .78f, .27f);
+        public Color selectedFill = new Color(.07f,.28f,.25f,.98f);
+        public Color combinedFill = new Color(.38f,.28f,.56f,.98f);
     }
 }

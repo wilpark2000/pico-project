@@ -11,12 +11,46 @@ This is BODY24's custom keyboard/mouse simulator, not a separate PICO headset em
 1. Wait for the simulated standing measurement. Hold **O** for 0.5 seconds to confirm clear floor placement.
 2. Hold the **left mouse button** over a floor control for 0.5 seconds. Hold **Left Shift** to use the right hand instead. Move onto another control to select it; the previous hand may remain on its button.
 3. Choose Tutorial, or Play > Classic. Press **Space** to toggle between standing and the simulated plank. Both hands rest in their lanes; the shared three-second countdown and one-second START follow.
-4. Use number → operator → second number. Selecting another number before an operator replaces the first selection. The second card moves into the first card's slot; the result is unselected.
+4. Use number → operator → second number. Selecting another number before an operator replaces the first selection. The second card moves into the first card's slot and the combined result stays selected, ready for an operator or a different number. When the final two numbers can make exactly 24, they combine automatically 0.35 seconds after the preceding merge animation finishes. Practice uses the same selection and final-pair rules.
 5. During a number/operator hold, press **B** within 0.5 seconds to lift the opposite hand; keep B held until confirmation to earn the optional bonus. The other hand must start supported.
 6. Press/release **Q**, **E**, **Q**, **E** to simulate four alternating near-head/shoulder gestures. Either side may start. Reroll is available with four uncombined cards.
 7. **Space** stands up and triggers presence-based pause. Return to resume. Hold **O** during pause to finish, or let its countdown expire. **Escape** exits immediately. Hold **T** to simulate loss of headset tracking.
 
 Mouse selection is an Editor-only input simulation. On the headset all controls use tracked-hand contact; gaze, mouse, voice, and controller rays are not gameplay selection inputs.
+
+**Middle mouse** simulates a pinch on either height handle; **Left Shift** chooses the right hand. Keep middle mouse held while dragging vertically, including beyond the dotted line, then release to let go. On a headset, pinch thumb and index together near any part of a handle. A 9 cm vertical pinch movement moves the playzone 3 cm. The 0.12 m handles sit on the two side edges at 75% of the playzone depth; the 0.006 m-radius marker remains on the captured vertical axis. The dotted shader uses world height so dots do not scroll with the moving base. Vertical adjustment is session-local.
+
+All existing button prefabs use the shared **Jelly Button Graphic**. Idle buttons have a faint rim, combined numbers retain a stronger glow, and hold progress builds a travelling edge wave. Confirmation adds a short damped jiggle. The 24-only fingertip mode gives one jiggle per fresh contact, without a hold. Text and colliders remain still.
+
+Classic includes an instant red **SKIP −50** beside Reset. It deals a different solvable set and deducts the full 50 points, including below zero, with a penalty flight. Every 30 seconds of active Classic plank presence adds 30 points across puzzles; pauses, missing head tracking and time outside the presence zone do not advance this clock. The **+30 pts / hold time points** popup holds for 2.5 seconds, then the number flies to the score while the caption fades in place. Concurrent solve, time and skip rewards have independent animations.
+
+The session score label displays only **Score: N**. Each earned lift multiplier briefly pops up above the top edge of the number or operator where it was earned, floats upward and fades over 0.75 seconds. It never flies to the score or adds points itself.
+
+Hand-placement lanes and their particles are shown during the Classic and tutorial start countdowns. Correct placement stops and clears that lane's particles; leaving before the countdown finishes restarts them. Menus, settings, calibration and active gameplay keep the lanes off. There is no Place Your Hands message or hold/lift footer.
+
+## Designing the UI in the Editor
+
+Audio is assigned on **BODY24 Application → Body24 Audio**. Its clip fields and SFX/music volumes are editable in the Inspector. All ten named effects and five music tracks under `Assets/Body24/Audio` are wired. Fill entry and progress sounds restart on contact and stop on cancellation, completion, disabling the button, or changing state. Both adjustment types use the pinch effect and tick every 0.005 m of hand travel along their axis. Menu tracks continue through hand placement and the entire Classic countdown, then crossfade into the Classic playlist over 1.2 seconds. 24-only practice retains menu music. Music tracks stream and crossfade between playlist entries.
+
+The scene is saved with **Session** preview enabled. Under **Floor Frame → Ground Canvas**, edit **Game Session UI** for the HUD and the sibling cards, operator buttons, Reset/Skip, ScorePopup and Hold Time Caption Template for the gameplay controls and reward templates. HUD child positions and font sizes are preserved during Play Mode; the group anchor follows calibration. The reusable button designs remain in the NumberCard, OperatorButton, GroundActionButton and ResetButton prefabs.
+
+Use **BODY 24 → UI → Preview Session / Settings / Menu / Calibration / Paused / Results**, or select the **Body24UILayout** component and press **Show selected preview**. Save the scene after editing. **Expose current session UI for editing** shows the existing layout without reformatting it. Enable **Preview Reward** only when editing the popup templates.
+
+Calibration floats in front of the player at eye height. The separate head-following **Paused UI** remains disabled until paused. The session HUD retains its original −70° local rotation and 0.81144 scale, with its pivot following the upper playzone edge. Other menus are centered around the former hand-placement area. All mobile, PICO and Quest URP assets use render scale **1.3**.
+
+Paused and calibration child RectTransforms, font sizes, margins and styling are scene-authored; runtime only follows the player with their panel roots and updates state text. Calibration status is always one line, **CALIBRATING N%**, including 0% while waiting and 100% after completion. The deprecated shoulder-tap label is kept hidden in every state.
+
+Settings replaces Reach +/− with two static horizontal white dotted pinch sliders. The inner endpoint is 0.08 m plus half the operator width beyond the nearest number-grid edge. The outer endpoint remains 0.10 m plus half the operator width beyond the lane's outer edge. Hand-lane centers default to 0.40 m apart and calibrate within 0.36–0.44 m. The default operator position gives a 0.05 m edge-to-edge gap outside each lane; saved slider adjustments are relative to this default, so calibration cannot leave old absolute positions inside the lanes. Both operator sides move together at one third of the pinch movement and clamp to the endpoint offsets; the playzone and sliders stay fixed. Empty translucent rounded outlines above them preview the operator positions. The white height handles have two-line pinch labels. Middle mouse simulates either type of pinch; Shift chooses the right hand.
+
+The OK prompt stays visible after calibration to confirm placement. During the start countdown, Cancel is a wide, single-line button centered above the hand lanes. Pausing uses the OK gesture to end the session, with a rounded **End session** label below it and no overlapping quit button or countdown display. Game Session UI is activated by the presentation state even if its parent was disabled while designing.
+
+The scene-owned **24 Practice** hierarchy is the authored 24-only layout. Its controls, stats and hint references are assigned on **Practice24Mode**. Runtime binds actions and updates values/highlights without rebuilding the hierarchy or changing child RectTransforms. Only the panel's root follows the player. It starts hidden, appears only in 24-only mode, and remains available for editing; only the fingertip proxies are generated at runtime.
+
+**Ground Canvas → Session Results UI** contains the editable results layout. The group anchors 0.12 m below the playzone top edge; the larger **Menu** button is centered above the heading and stats, with clear vertical gaps. Runtime moves the group pivot without reformatting its children.
+
+Highlighted buttons use the original green combined style as their fill. Unselected combined numbers use a light-purple fill. Only Recalibrate retains a small caption; Settings has separate Maximum Number and Operator Offset Adjustment titles and a red Back button at the upper left.
+
+During the guided tutorial, the next required number or operator gets an additional edge glow without changing its selected state or face color. **Tutorial Button Guidance** uses independent copies of the left/right lane particle systems according to the button's side of the playzone center line. Each hand effect is centered above the button and sized to 82% of its shorter frame dimension; **Frame Coverage** and **Surface Lift** are editable on the component. Cues advance with tutorial steps and clear during merges, on exit or pause, and during the free-solve tutorial. Original lane effects are unchanged.
 
 ## What is implemented
 

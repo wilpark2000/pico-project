@@ -42,12 +42,29 @@ namespace Body24.Editor
                 Check(!puzzle.SelectNumber(0, out _), "Same card cannot supply both operands");
                 puzzle.SelectNumber(1, out int destination);
                 Check(destination == 0 && !puzzle.Cards[1].HasValue && puzzle.Cards[0].Value.Equals(new Rational(8)), "Second card merges into first slot");
-                Check(puzzle.First == -1 && !puzzle.Operator.HasValue && puzzle.Intermediate[0], "Merged result is intermediate and unselected");
+                Check(puzzle.First == 0 && !puzzle.Operator.HasValue && puzzle.Intermediate[0], "Merged result stays selected with its operator cleared");
+                puzzle.SelectNumber(2, out int overrideDestination);
+                Check(puzzle.First == 2 && overrideDestination == -1 && puzzle.Combinations == 1, "Selecting another number overrides the combined result without combining");
                 puzzle.SelectNumber(2, out _); puzzle.SelectOperator(Operation.Divide); puzzle.SelectNumber(3, out _);
+                Check(puzzle.TryGetFinalCombination(out int finalFirst, out Operation finalOperation, out int finalSecond) &&
+                    finalFirst == 2 && finalOperation == Operation.Multiply && finalSecond == 0, "Final-pair check prefers the selected combined result");
+                Check(puzzle.First == 2 && !puzzle.Operator.HasValue && puzzle.Combinations == 2, "Final-pair check leaves the puzzle unchanged");
                 puzzle.SelectNumber(0, out _); puzzle.SelectOperator(Operation.Multiply); puzzle.SelectNumber(2, out _);
                 Check(puzzle.Solved, "Full guided sequence makes exactly 24");
                 puzzle.Bonuses = 5; puzzle.Reset();
                 Check(puzzle.Bonuses == 0 && puzzle.Combinations == 0 && puzzle.Cards.All(v => v.HasValue), "Reset restores original cards, selection and bonus");
+                foreach (var pair in new[] { new[] { 20, 4 }, new[] { 26, 2 }, new[] { 8, 3 }, new[] { 48, 2 }, new[] { 2, 26 }, new[] { 2, 48 }, new[] { 0, 24 } })
+                {
+                    var final = new PuzzleModel(); final.Load(new[] { pair[0], pair[1], 1, 1 }); final.Cards[2] = final.Cards[3] = null;
+                    Check(final.TryGetFinalCombination(out int a, out Operation op, out int b) && Rational.Apply(final.Cards[a].Value, op, final.Cards[b].Value).Equals(new Rational(24)), "Final pair reaches exact 24: " + pair[0] + ", " + pair[1]);
+                }
+                var fractionPair = new PuzzleModel(); fractionPair.Load(new[] { 1, 8, 1, 1 });
+                fractionPair.Cards[0] = new Rational(1, 3); fractionPair.Cards[2] = fractionPair.Cards[3] = null;
+                Check(fractionPair.TryGetFinalCombination(out int fractionFirst, out Operation fractionOp, out int fractionSecond) && fractionFirst == 1 && fractionOp == Operation.Divide && fractionSecond == 0, "Final pair handles reverse division with exact fractions");
+                fractionPair.Cards[0] = new Rational(0); fractionPair.Cards[1] = new Rational(7);
+                Check(!fractionPair.TryGetFinalCombination(out _, out _, out _), "Unsolvable final pair with zero is safe and remains unchanged");
+                fractionPair.Cards[2] = new Rational(24);
+                Check(!fractionPair.TryGetFinalCombination(out _, out _, out _), "Automatic final combination is restricted to exactly two cards");
                 var random = new System.Random(2401);
                 var unsolvable = new[] { 3, 5, 8, 10 };
                 var repaired = Solver24.EnsureSolvable(unsolvable, random, 10);
@@ -154,7 +171,7 @@ namespace Body24.Editor
                 app.input.Inject(Sample(app.frame.TransformPoint(new Vector3(-.7f, .04f, .12f))), Sample(app.frame.TransformPoint(new Vector3(.7f, .04f, .12f))), true);
                 return;
             }
-            app.input.Inject(Sample(app.frame.TransformPoint(new Vector3(-app.LaneHalfWidth, .04f, .44f))), Sample(app.frame.TransformPoint(new Vector3(app.LaneHalfWidth, .04f, .44f))), true);
+            app.input.Inject(Sample(app.frame.TransformPoint(new Vector3(-app.LaneHalfWidth, .04f, PlayzoneView.LaneCenterDepth(app.StandingHeight)))), Sample(app.frame.TransformPoint(new Vector3(app.LaneHalfWidth, .04f, PlayzoneView.LaneCenterDepth(app.StandingHeight)))), true);
         }
         static IEnumerator Wait(float seconds) { double until = EditorApplication.timeSinceStartup + seconds; while (EditorApplication.timeSinceStartup < until) yield return null; }
         static IEnumerator Hold(HoldTarget target, float seconds = 1.12f)
@@ -170,10 +187,10 @@ namespace Body24.Editor
             UnityEngine.Application.runInBackground = true;
             Call("Enter", AppState.Calibration);
             app.input.head.transform.SetPositionAndRotation(new Vector3(0, 1.7f, 0), Quaternion.Euler(40, 0, 0));
-            app.input.Inject(Sample(new Vector3(-.26f, 1.25f, .55f)), Sample(new Vector3(.26f, 1.25f, .55f)), true);
+            app.input.Inject(Sample(new Vector3(-.26f, 1.6f, .55f)), Sample(new Vector3(.26f, 1.6f, .55f)), true);
             yield return Wait(1.9f);
             Check(app.State == AppState.Placement, "Standing calibration advances after stable valid samples");
-            app.input.Inject(Sample(new Vector3(-.26f, 1.25f, .55f), true), Sample(new Vector3(.26f, 1.25f, .55f)), true);
+            app.input.Inject(Sample(new Vector3(-.26f, 1.6f, .55f), true), Sample(new Vector3(.26f, 1.6f, .55f)), true);
             yield return Wait(1.2f);
             Check(app.State == AppState.TutorialOffer, "OK hold confirms placement; first launch offers tutorial");
             app.input.head.transform.SetPositionAndRotation(app.frame.TransformPoint(new Vector3(0, .65f, .1f)), app.frame.rotation * Quaternion.Euler(62, 0, 0));
@@ -184,22 +201,13 @@ namespace Body24.Editor
             yield return Hold(app.cards[0], .45f); Check(app.Puzzle.First == -1, "Live early exit cancels hold");
             yield return Hold(app.cards[0]); Check(app.Puzzle.First == 0, "Live one-second card contact selects");
             yield return Hold(app.operators[0]); yield return Hold(app.cards[1]); yield return Wait(.5f);
-            Check(app.Puzzle.Cards[0].Value.Equals(new Rational(8)) && !app.Puzzle.Cards[1].HasValue && app.Puzzle.First == -1, "Live second-to-first merge leaves result unselected");
+            Check(app.Puzzle.Cards[0].Value.Equals(new Rational(8)) && !app.Puzzle.Cards[1].HasValue && app.Puzzle.First == 0, "Live second-to-first merge selects the combined result");
             yield return Hold(app.cards[2]); yield return Hold(app.operators[3]); yield return Hold(app.cards[3]); yield return Wait(.5f);
-            yield return Hold(app.cards[0]); yield return Hold(app.operators[2]); yield return Hold(app.cards[2]); yield return Wait(1.2f);
-            Check(app.State == AppState.Tutorial2 && app.Puzzle.Original[3] == 10, "Guided math advances to unsolvable tutorial stage");
-            for (int i = 0; i < 4; i++)
-            {
-                Support(); yield return Wait(.15f); int hand = i % 2;
-                var near = Sample(app.input.head.transform.position + Vector3.right * .12f);
-                app.input.Inject(hand == 0 ? near : app.input.Hands[0], hand == 1 ? near : app.input.Hands[1], true);
-                yield return Wait(.45f);
-            }
-            Support(); yield return Wait(.8f);
-            Check(app.Puzzle.Original[3] == 4 && Solver24.Solvable(app.Puzzle.Original), "Four alternating gestures reroll tutorial 10 to 4");
+            yield return Wait(1.2f);
+            Check(app.State == AppState.Tutorial2 && app.Puzzle.Original[3] == 4 && Solver24.Solvable(app.Puzzle.Original), "Guided final pair auto-combines and advances to the solvable second tutorial");
             yield return Hold(app.cards[2]); yield return Hold(app.operators[2]); yield return Hold(app.cards[3]); yield return Wait(.5f);
             yield return Hold(app.cards[0]); yield return Hold(app.operators[0]); yield return Hold(app.cards[1]); yield return Wait(.5f);
-            yield return Hold(app.cards[2]); yield return Hold(app.operators[1]); yield return Hold(app.cards[0]); yield return Wait(1.2f);
+            yield return Wait(1.2f);
             Check(app.State == AppState.Menu, "Tutorial free solve returns to menu");
             Call("Begin", AppState.Classic); Support(); yield return Wait(4.3f);
             Check(app.State == AppState.Classic && Solver24.Solvable(app.Puzzle.Original), "Classic starts with a solver-validated puzzle");
@@ -228,7 +236,7 @@ namespace Body24.Editor
             Support(); yield return Wait(.15f);
             yield return Hold(app.cards[0]); yield return Hold(app.operators[0]); yield return Hold(app.cards[1]); yield return Wait(.5f);
             yield return Hold(app.cards[2]); yield return Hold(app.operators[3]); yield return Hold(app.cards[3]); yield return Wait(.5f);
-            yield return Hold(app.cards[0]); yield return Hold(app.operators[2]); yield return Hold(app.cards[2]); yield return Wait(2.7f);
+            yield return Wait(2.7f);
             Check(app.SolvedCount == 1 && app.TotalScore > 0 && app.State == AppState.Classic && app.Puzzle.Combinations == 0, "Classic reward increments score and starts the next puzzle");
             string before = string.Join(",", app.Puzzle.Original);
             app.input.head.transform.position += Vector3.up;

@@ -1,6 +1,25 @@
 using System;
 namespace Body24
 {
+    public sealed class HoldTimeRewards
+    {
+        public float Seconds { get; private set; }
+        public void Reset() { Seconds = 0; }
+        public int Tick(bool holding, float delta)
+        {
+            if (!holding || delta <= 0) return 0;
+            Seconds += delta;
+            int rewards = (int)Math.Floor(Seconds / 30);
+            Seconds -= rewards * 30;
+            return rewards;
+        }
+    }
+    public sealed class PinchHeightDrag
+    {
+        float startY, startOffset;
+        public void Begin(float pinchY, float offset) { startY = pinchY; startOffset = offset; }
+        public float OffsetAt(float pinchY) => startOffset + (pinchY - startY) / 3;
+    }
     // Pure state objects: headset adapters and Editor simulation share these rules.
     public sealed class ContinuousHold
     {

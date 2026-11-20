@@ -9,9 +9,6 @@ EditorBuildSettings:
     path: Assets/Body24/Scenes/Body24.unity
     guid: 256c74025be92004081cd8ab2c7ebad5
   - enabled: 0
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 0
     path: Assets/Body24/Quest/Scenes/Body24Quest3.unity
     guid: 5709170f42b46774db2e5c58fe0f78e1
   m_configObjects:

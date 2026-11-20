@@ -75,6 +75,8 @@ namespace Body24.Quest
                 valid = true,
                 palm = space.TransformPoint((middleBase.position + ringBase.position) * .5f),
                 tip = tip,
+                pinchPosition = (space.TransformPoint(thumb.position) + tip) * .5f,
+                pinching = Vector3.Distance(space.TransformPoint(thumb.position),tip) < (input.Hands[left ? 0 : 1].pinching ? .035f : .024f),
                 openPalmUp = extended && Vector3.Dot(normal, Vector3.up) > .45f,
                 ok = extended && Vector3.Distance(space.TransformPoint(thumb.position), tip) <= input.config.okDistance
             };

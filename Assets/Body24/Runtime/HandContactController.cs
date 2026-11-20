@@ -19,6 +19,7 @@ namespace Body24
         public bool Holding => active && hold.Elapsed > 0 && !hold.Latched;
         public void Cancel(bool requireExit = true)
         {
+            if(active && Body24Audio.Instance) Body24Audio.Instance.EndFill(active);
             if (active) active.Fill(0);
             active = null; owner = -1; hold.Clear();
             if (requireExit) blockedUntilExit[0] = blockedUntilExit[1] = true;
@@ -33,7 +34,7 @@ namespace Body24
                 else if (hand.palm.y - config.floorHeight < config.supportHeight) supported[i] = true;
                 else if (hand.palm.y - config.floorHeight > config.liftHeight) supported[i] = false;
                 HoldTarget next = null;
-                if (!suspended && input.HeadValid && hand.valid)
+                if (!suspended && input.HeadValid && hand.valid && !hand.pinching)
                     foreach (var target in targets) if (target && target.Contains(hand, input.GetProbeCollider(i))) { next = target; break; }
                 if (next != contacts[i]) { contacts[i] = next; entered[i] = Time.unscaledTime; }
                 if (next != confirmedContacts[i]) confirmedContacts[i] = null;
@@ -48,6 +49,7 @@ namespace Body24
                     if (contacts[i] && !blockedUntilExit[i] && contacts[i] != confirmedContacts[i] && (candidate < 0 || entered[i] < entered[candidate])) candidate = i;
                 if (candidate < 0) return;
                 owner = candidate; active = contacts[owner]; hold.Clear();
+                if(!active.activateOnPress && Body24Audio.Instance) Body24Audio.Instance.BeginFill(active);
                 began = true;
                 bonus.Begin(input.Hands[1 - owner].valid, supported[1 - owner]);
             }
@@ -62,6 +64,7 @@ namespace Body24
                 for (int i = 0; i < 2; i++) if (contacts[i] == target) confirmedContacts[i] = target;
                 // Release ownership before invoking callbacks, which may cancel or suspend input.
                 Cancel(false);
+                target.PressFeedback();
                 target.action?.Invoke(earned);
             }
         }

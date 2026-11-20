@@ -5,6 +5,11 @@ The original `Assets/Body24/Scenes/Body24.unity` remains the PICO scene.
 
 ## Build
 
+After changes to the main gameplay scene, use **BODY 24 > Quest 3 > Sync latest
+gameplay into Quest scene**. This backs up the previous Quest scene under
+`Backups/BeforeQuestSync`, copies the current main scene, reapplies the Quest XR
+Hands/passthrough configuration, saves it and restores the previously open scenes.
+
 Use **BODY 24 > Quest 3 > Build Quest 3 APK** with Android as the active build target.
 Output: `Builds/Quest3/Body24Quest3.apk`.
 

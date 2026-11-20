@@ -139,7 +139,33 @@ namespace Body24
             destination = First;
             Cards[First] = Rational.Apply(Cards[First].Value, Operator.Value, Cards[slot].Value);
             Intermediate[First] = true; Cards[slot] = null;
-            First = -1; Operator = null; Combinations++; return true;
+            First = destination; Operator = null; Combinations++; return true;
+        }
+        // Read-only: try every operation in both operand orders, preferring the selected result.
+        public bool TryGetFinalCombination(out int first, out Operation operation, out int second)
+        {
+            first = second = -1; operation = Operation.Add;
+            int a = -1, b = -1;
+            for (int i = 0; i < Cards.Length; i++)
+            {
+                if (!Cards[i].HasValue) continue;
+                if (a < 0) a = i;
+                else if (b < 0) b = i;
+                else return false;
+            }
+            if (b < 0) return false;
+            if (First == b) { int swap = a; a = b; b = swap; }
+            for (int direction = 0; direction < 2; direction++)
+            {
+                int left = direction == 0 ? a : b, right = direction == 0 ? b : a;
+                foreach (Operation op in Enum.GetValues(typeof(Operation)))
+                {
+                    if (op == Operation.Divide && Cards[right].Value.numerator == 0) continue;
+                    if (!Rational.Apply(Cards[left].Value, op, Cards[right].Value).Equals(new Rational(24))) continue;
+                    first = left; operation = op; second = right; return true;
+                }
+            }
+            return false;
         }
         public void Replace(int slot, int value)
         {
