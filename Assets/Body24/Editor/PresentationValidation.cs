@@ -73,7 +73,7 @@ namespace Body24.Editor
             app.guides.gameObject.SetActive(true);
             app.input.head.transform.SetPositionAndRotation(app.frame.TransformPoint(new Vector3(0,.65f,.1f)),app.frame.rotation*Quaternion.Euler(62,0,0));
             Call(app,"Enter",AppState.Menu);
-            Check(app.actions[0].jelly && app.actions[0].jelly.color==app.config.ink,"Menus use the same jelly face color as Classic");
+            Check(app.uiLayout.playButton.jelly && app.uiLayout.playButton.jelly.color==app.config.ink,"Menus use the same jelly face color as Classic");
             Check(app.contact.targets.All(t=>t.jelly),"Every interactable in the floor game has the reusable jelly surface");
             Check(app.skip.surface.sizeDelta==app.reset.surface.sizeDelta && app.skip.activateOnPress && app.reset.activateOnPress,"Skip matches Reset size and both activate instantly");
             Check(app.skip.jelly.color.r>app.skip.jelly.color.g*2,"Skip uses its red style");

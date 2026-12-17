@@ -1,0 +1,106 @@
+{
+  "stage": "inputs",
+  "status": "PASS",
+  "inputs": [
+    {
+      "index": 0,
+      "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Assets\\Body24\\Art\\LauncherIcon\\01_Background.png",
+      "sha256": "a5d19536ddc326614a4403928c11ea5f319c2582172da45203f805e15dda3b64",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialPixels": 0,
+      "opaquePixels": 1048576,
+      "transparentRatio": 0.0,
+      "visibleRatio": 1.0,
+      "visibleBounds": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "index": 1,
+      "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Assets\\Body24\\Art\\LauncherIcon\\02_OrbitSymbols.png",
+      "sha256": "12c280f44a7952876a1cacfa0082b54c1c648e9312cb2226d12079bdc2432f2d",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 715286,
+      "partialPixels": 332728,
+      "opaquePixels": 562,
+      "transparentRatio": 0.6821498870849609,
+      "visibleRatio": 0.31785011291503906,
+      "visibleBounds": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "index": 2,
+      "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Assets\\Body24\\Art\\LauncherIcon\\03_Logo.png",
+      "sha256": "0400eb0dbb048670ace46463063c948ff1ed9574a9aed5055ca26f4fbef7d7c1",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 958316,
+      "partialPixels": 87141,
+      "opaquePixels": 3119,
+      "transparentRatio": 0.9139213562011719,
+      "visibleRatio": 0.08607864379882812,
+      "visibleBounds": [
+        47,
+        255,
+        996,
+        755
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "sdfs": [],
+  "comparisons": [],
+  "errors": [],
+  "warnings": [],
+  "policy": {
+    "sdfSize": 1024,
+    "alphaCeiling": 200,
+    "edgeMarginPixels": 2,
+    "materialDrift": 0.05
+  }
+}

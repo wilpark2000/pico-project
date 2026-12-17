@@ -32,8 +32,7 @@ MonoBehaviour:
   operatorLaneGap: 0.05
   headRiseLimit: 0.38
   headDropLimit: 0.3
-  backwardLimit: 0.5
-  lateralLimit: 0.6
+  headRadius: 0.28
   presenceGrace: 0.65
   presenceHysteresis: 0.06
   followDistance: 0.6

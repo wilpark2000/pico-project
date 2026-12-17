@@ -1,6 +1,0 @@
----
-description: PICO Spatial SDK plugin guidance
-alwaysApply: true
----
-
-For PICO Spatial SDK development guidance, follow the generated plugin context in `../../PICO-GENERAL-AGENTIC-TOOLS.AGENTS.md`.

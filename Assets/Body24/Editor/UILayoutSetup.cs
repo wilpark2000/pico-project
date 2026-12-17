@@ -39,6 +39,11 @@ namespace Body24.Editor
             app.reward.text="+30 pts";app.reward.gameObject.SetActive(state==AppState.Classic && app.uiLayout.previewReward);
             if(app.scoreFeedback.holdCaptionTemplate) app.scoreFeedback.holdCaptionTemplate.gameObject.SetActive(state==AppState.Classic && app.uiLayout.previewReward);
             app.uiLayout.ApplyState(state);app.heightAdjuster.Layout();app.operatorAdjuster.Layout();
+            if(state==AppState.Paused && app.uiLayout.pauseZone)
+            {
+                var ring=app.uiLayout.pauseZone.ring;
+                ring.Simulate(1,true,true,true);ring.Pause(true);
+            }
             if(state==AppState.Calibration || state==AppState.Placement)
             {
                 var forward=Vector3.ProjectOnPlane(app.input.head.transform.forward,Vector3.up).normalized;
@@ -49,6 +54,7 @@ namespace Body24.Editor
         [MenuItem("BODY 24/UI/Preview Session")] public static void Session()=>Show(App(),AppState.Classic);
         [MenuItem("BODY 24/UI/Preview Settings")] public static void Settings()=>Show(App(),AppState.Settings);
         [MenuItem("BODY 24/UI/Preview Menu")] public static void Menu()=>Show(App(),AppState.Menu);
+        [MenuItem("BODY 24/UI/Preview Game Modes")] public static void Modes()=>Show(App(),AppState.Modes);
         [MenuItem("BODY 24/UI/Preview Calibration")] public static void Calibration()=>Show(App(),AppState.Calibration);
         [MenuItem("BODY 24/UI/Preview Paused")] public static void Paused()=>Show(App(),AppState.Paused);
         [MenuItem("BODY 24/UI/Preview Results")] public static void Results()=>Show(App(),AppState.Results);

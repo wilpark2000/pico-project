@@ -1,0 +1,28 @@
+VERSION DESCRIPTION
+The first release of Body24 for PICO brings together mixed reality number puzzles and plank training. Play Classic mode for a combined mental and physical challenge, or enjoy relaxed fingertip puzzle play in 24 Only mode. Includes guided tutorials, hand tracking, playzone calibration and adjustments, scoring, and detailed session results. Follow your Classic training progress with Body and Mind graphs across Month, Year, and All Time views, and work toward a flexible three-day weekly goal. Glowing cards, animated selection effects, sound, and music bring each puzzle to life.
+
+ONE-SENTENCE DESCRIPTION
+Make 24 with your hands while holding a plank in mixed reality.
+
+DESCRIPTION
+Make 24. Hold your plank.
+
+Body24 brings the classic 24 number puzzle into mixed reality, combining arithmetic with a physical challenge. Use hand tracking to interact with a puzzle board in your own space, combine four numbers, and find a path to exactly 24.
+
+Classic mode adds a plank to the puzzle. After calibration, place your hands in the highlighted lanes to begin. Choose a number, an operator, and a second number to combine them. Each successful combination creates a new card that you can use in your next calculation. When the final two cards can make 24, the game completes that last combination automatically and celebrates with a glowing gold result.
+
+Build your score by solving puzzles and spending active time in your plank. Reset a puzzle to try another approach, or skip a set for a points deduction. At the end of a session, review your score, active time, puzzles solved, and average solve time.
+
+Want to focus on the numbers? Switch to 24 Only mode for relaxed puzzle play with fingertip selection. Explore combinations at your own pace and enjoy the same arithmetic challenge without holding a plank.
+
+See your Classic training add up with a progress tracker built into the main menu. The Body view charts your accumulated plank time, while the Mind view shows puzzles solved and average solve time. Switch between Month, Year, and All Time to explore your progress, from your first recorded day through today.
+
+Build a routine around a flexible weekly goal: use Body24 on any three days of the week. Each completed day lights up a progress marker, and reaching all three turns the indicator gold. Weekly plank time and puzzle totals sit alongside your graphs so you can see what you have accomplished.
+
+If you move outside the Classic playzone, the session pauses. A visible countdown shows how long you have to return, and an OK gesture lets you end the session when you are ready.
+
+A guided tutorial introduces the puzzle flow with highlighted targets and hand cues. Calibration helps establish your playzone, while pinch adjustments let you change its height and the spacing of the operator controls.
+
+Glowing cards, playful selection animations, sound effects, and music give each interaction clear feedback. The interface keeps the arithmetic in focus as you work toward the next golden 24.
+
+Whether you want a quick number puzzle or a session that combines thinking and movement, Body24 gives you two ways to play with the same satisfying goal: make 24.

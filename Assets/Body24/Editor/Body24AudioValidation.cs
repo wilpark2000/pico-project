@@ -51,13 +51,13 @@ namespace Body24.Editor
             Call("Enter",AppState.Menu);yield return Wait(.1f);
             Check(!audio.ClassicMusicActive,"Menu uses menu music");
             // Actual contact engine: start a hold, leave early, then restart from zero.
-            app.contact.Cancel(false);var p=app.actions[0].hitVolume.transform.TransformPoint(app.actions[0].hitVolume.center);
+            app.contact.Cancel(false);var p=app.uiLayout.playButton.hitVolume.transform.TransformPoint(app.uiLayout.playButton.hitVolume.center);
             app.input.Inject(Sample(p),default,true);Physics.SyncTransforms();yield return Wait(.12f);
             Check(app.contact.Holding && audio.FillPlaying,"Touching a hold button starts the fill sounds");
             app.input.Inject(default,default,true);yield return Wait(.06f);
             Check(!app.contact.Holding && !audio.FillPlaying,"Leaving before confirmation stops both fill sounds");
             app.input.Inject(Sample(p),default,true);yield return Wait(.12f);
-            Check(audio.FillPlaying && app.actions[0].progress.fillAmount<.9f,"Re-entering starts fresh fill playback and progress");
+            Check(audio.FillPlaying && app.uiLayout.playButton.progress.fillAmount<.9f,"Re-entering starts fresh fill playback and progress");
             app.input.Inject(default,default,true);yield return Wait(.08f);
             app.reset.PressFeedback();Check(audio.LastSfx==audio.backResetSkip,"Reset selects the shared back/reset/skip SFX");
             app.cards[0].PressFeedback();Check(audio.LastSfx==audio.selected,"Number selection plays the selection SFX");

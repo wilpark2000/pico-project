@@ -247,7 +247,7 @@ namespace Body24.Editor
             Check(app.State == AppState.Classic && string.Join(",", app.Puzzle.Original) == before, "Returning resumes the exact puzzle");
             app.input.head.transform.position += Vector3.up; yield return Wait(.9f);
             app.input.Inject(Sample(app.input.Hands[0].palm, true), app.input.Hands[1], true); yield return Wait(1.2f);
-            Check(app.State == AppState.Results && !string.IsNullOrEmpty(app.resultsLabel.text), "OK hold ends paused session with statistics");
+            Check(app.State == AppState.Results && !string.IsNullOrEmpty(app.uiLayout.resultTimeValue.text), "OK hold ends paused session with statistics");
             app.input.head.transform.position -= Vector3.up; Support();
             Call("Begin", AppState.Tutorial1); yield return Wait(4.3f);
             app.input.head.transform.position += Vector3.up; yield return Wait(.9f);
@@ -257,10 +257,10 @@ namespace Body24.Editor
             Call("Begin", AppState.Classic); yield return Wait(4.3f);
             app.input.head.transform.position += Vector3.up; yield return Wait(.9f);
             yield return Wait(15.3f);
-            Check(app.State == AppState.Results && app.SolvedCount == 0 && app.resultsLabel.text.Contains("—"), "15-second pause timeout ends session; zero-solve average has placeholder");
+            Check(app.State == AppState.Results && app.SolvedCount == 0 && app.uiLayout.resultAverageValue.text=="—", "15-second pause timeout ends session; zero-solve average has placeholder");
             app.input.head.transform.position -= Vector3.up; Support(); Call("Enter", AppState.Settings);
-            yield return Hold(app.actions[3]); Check(app.MaximumNumber == 13 && PlayerPrefs.GetInt("BODY24.Max") == 13, "Maximum-number selection is mutually exclusive and persisted");
-            yield return Hold(app.actions[6]); Check(app.State == AppState.Calibration, "Recalibration reuses the existing floor frame");
+            yield return Hold(app.uiLayout.maximumNumberButtons[3]); Check(app.MaximumNumber == 13 && PlayerPrefs.GetInt("BODY24.Max") == 13, "Maximum-number selection is mutually exclusive and persisted");
+            yield return Hold(app.uiLayout.recalibrateButton); Check(app.State == AppState.Calibration, "Recalibration reuses the existing floor frame");
             Check(UnityEngine.Object.FindObjectsByType<PlayzoneView>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 1, "Recalibration creates no duplicate playzones");
             Call("Enter", AppState.Menu);
         }

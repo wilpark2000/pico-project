@@ -39,7 +39,7 @@ namespace Body24
             var source=go.AddComponent<AudioSource>();source.playOnAwake=false;source.spatialBlend=0;source.volume=0;
             source.ignoreListenerPause=false;return source;
         }
-        public void Play(AudioClip clip) {if(clip && effects) {LastSfx=clip;effects.PlayOneShot(clip,sfxVolume*(clip==adjustTick ? .6f : 1f));}}
+        public void Play(AudioClip clip) {if(clip && effects) {LastSfx=clip;effects.PlayOneShot(clip,sfxVolume*(clip==adjustTick ? .24f : 1f));}}
         public void BeginFill(Object owner)
         {
             if(!Application.isPlaying || fillOwner==owner) return;

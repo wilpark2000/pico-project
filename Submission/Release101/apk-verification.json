@@ -1,0 +1,89 @@
+{
+  "status": "PASS",
+  "apk": "Body24 1.0.1.apk",
+  "version": "1.0.1",
+  "version_code": 2,
+  "size_bytes": 90746220,
+  "sha256": "b1069365d1207eefdcfa7b1f667f6576ed86187b114b661ed75db4ab342cb653",
+  "abi": "arm64-v8a",
+  "layer_order": [
+    2,
+    1,
+    0
+  ],
+  "metadata_resolves": true,
+  "fallback_icon_resolves": true,
+  "resources": [
+    {
+      "resource": "drawable/icon_3d_layer_0",
+      "apk_path": "res/Ym.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "94dcef99f207fc063d95a8f2b4042d41960b955fd16e1519bb90ebd93f2463e4",
+      "pixels_match_source": true
+    },
+    {
+      "resource": "drawable/icon_3d_layer_1",
+      "apk_path": "res/e4.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "cadf7519ff8d2512c1232a739bd413231c68e9420a461a6a2cacf08f93659ce8",
+      "pixels_match_source": true
+    },
+    {
+      "resource": "drawable/icon_3d_layer_2",
+      "apk_path": "res/z3.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "8a846a2e1645e247637ea1488b29d143d64e9f2d69dd1ed8587e1f61714a1729",
+      "pixels_match_source": true
+    },
+    {
+      "resource": "drawable/icon_3d_sdf_0",
+      "apk_path": "res/AS.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "cd3517473707d59c3d915b52a3e16213cadce80d9ffb2b4371958fb7acb51a08",
+      "pixels_match_source": true
+    },
+    {
+      "resource": "drawable/icon_3d_sdf_1",
+      "apk_path": "res/bf.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "e9117c1942b9cf48c1438a7d5993c0ac0c85efd1e66d3385db0494a8ef03f4d0",
+      "pixels_match_source": true
+    },
+    {
+      "resource": "drawable/icon_3d_sdf_2",
+      "apk_path": "res/9y.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "3cd22dde9e4953d1a05b899c664991f2c97de976d1791f36ee8e829433e0b717",
+      "pixels_match_source": true
+    },
+    {
+      "resource": "mipmap/ic_spatial_launcher",
+      "apk_path": "res/n0.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "655ba2af3da325ef502cddc9339081238653f323360466cec809c523955fab2e",
+      "pixels_match_source": true
+    }
+  ],
+  "headset_parallax_verified": false
+}

@@ -151,6 +151,27 @@ namespace Body24.Editor
             }
         }
 
+        [MenuItem("BODY 24/Quest 3/Configure Quest 3 Android")]
+        public static void ConfigureAndroid()
+        {
+            RequireEditMode();
+            if(EditorUserBuildSettings.activeBuildTarget!=BuildTarget.Android)
+                throw new InvalidOperationException("Select Android as the active build target first.");
+            if(!File.Exists(ScenePath))throw new InvalidOperationException("The Quest scene is missing.");
+            using(var settings=new QuestBuildSettings())
+            {
+                var scenes=EditorBuildSettings.scenes.Where(s=>s.path!=ScenePath)
+                    .Select(s=>new EditorBuildSettingsScene(s.path,false)).ToList();
+                scenes.Insert(0,new EditorBuildSettingsScene(ScenePath,true));EditorBuildSettings.scenes=scenes.ToArray();
+                EditorUserBuildSettings.exportAsGoogleAndroidProject=false;
+                EditorUserBuildSettings.androidBuildSubtarget=MobileTextureSubtarget.ASTC;
+                Directory.CreateDirectory("Builds/Quest3");
+                EditorUserBuildSettings.SetBuildLocation(BuildTarget.Android,"Builds/Quest3/Body24Quest3.apk");
+                QuestOpenXRPluginFilter.Register();AssetDatabase.SaveAssets();settings.KeepApplied();
+            }
+            Debug.Log("Quest 3 Android APK configured; press Build. No build started.");
+        }
+
         static string[] ValidationIssues()
         {
             var issues = new List<OpenXRFeature.ValidationRule>();
@@ -192,6 +213,8 @@ namespace Body24.Editor
         // then restore all overridden settings even when validation/building fails.
         sealed class QuestBuildSettings : IDisposable
         {
+            bool keepApplied;
+            public void KeepApplied()=>keepApplied=true;
             readonly Dictionary<UnityEngine.Object, string> snapshots = new Dictionary<UnityEngine.Object, string>();
             readonly string id = PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android);
             readonly AndroidSdkVersions minSdk = PlayerSettings.Android.minSdkVersion;
@@ -235,7 +258,9 @@ namespace Body24.Editor
                         throw new InvalidOperationException("Could not assign the OpenXR loader.");
                     general.InitManagerOnStart = true;
                     openxr.renderMode = OpenXRSettings.RenderMode.SinglePassInstanced;
-                    PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, id + ".quest3");
+                    string questId=id;
+                    while(questId.EndsWith(".quest3",StringComparison.Ordinal))questId=questId.Substring(0,questId.Length-7);
+                    PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, questId + ".quest3");
                     PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel32;
                     PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
                     PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
@@ -256,6 +281,7 @@ namespace Body24.Editor
 
             public void Dispose()
             {
+                if(keepApplied)return;
                 foreach (var snapshot in snapshots)
                 { EditorJsonUtility.FromJsonOverwrite(snapshot.Value, snapshot.Key); EditorUtility.SetDirty(snapshot.Key); }
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, id);

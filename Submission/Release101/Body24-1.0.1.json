@@ -1,0 +1,23 @@
+{
+  "app": "Body24",
+  "version": "1.0.1",
+  "android_version_code": 2,
+  "package": "com.UnityTechnologies.com.unity.template.urpblank",
+  "apk_filename": "Body24 1.0.1.apk",
+  "apk_size_bytes": 90746220,
+  "apk_sha256": "b1069365d1207eefdcfa7b1f667f6576ed86187b114b661ed75db4ab342cb653",
+  "built_utc": "2026-12-17T02:11:31.1051507Z",
+  "unity_build_guid": "599f483d078547fe87323ac05fc8f05c",
+  "git_repository": "https://github.com/wilpark2000/pico-project",
+  "release_tag": "v1.0.1",
+  "pico_cli": "1.0.0",
+  "unity_cli": "1.3.0",
+  "icon_layers": 3,
+  "apk_icon_resources_verified": true,
+  "signing_certificate_matches_previous_apk": true,
+  "signing_certificate_sha256": "8b60eed65e00a6c8e83f1c1ec9d65764cd682000a85424c61ed5560852651a30",
+  "headset_parallax_tested": false,
+  "build_result": "Succeeded",
+  "build_errors": 0,
+  "build_warnings": 28
+}

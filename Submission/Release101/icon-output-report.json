@@ -1,0 +1,298 @@
+{
+  "stage": "outputs",
+  "status": "REVIEW",
+  "inputs": [
+    {
+      "index": 0,
+      "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Assets\\Body24\\Art\\LauncherIcon\\01_Background.png",
+      "sha256": "a5d19536ddc326614a4403928c11ea5f319c2582172da45203f805e15dda3b64",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialPixels": 0,
+      "opaquePixels": 1048576,
+      "transparentRatio": 0.0,
+      "visibleRatio": 1.0,
+      "visibleBounds": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "compositeContribution": 0.9254274368286133
+    },
+    {
+      "index": 1,
+      "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Assets\\Body24\\Art\\LauncherIcon\\02_OrbitSymbols.png",
+      "sha256": "12c280f44a7952876a1cacfa0082b54c1c648e9312cb2226d12079bdc2432f2d",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 715286,
+      "partialPixels": 332728,
+      "opaquePixels": 562,
+      "transparentRatio": 0.6821498870849609,
+      "visibleRatio": 0.31785011291503906,
+      "visibleBounds": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "compositeContribution": 0.16733169555664062
+    },
+    {
+      "index": 2,
+      "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Assets\\Body24\\Art\\LauncherIcon\\03_Logo.png",
+      "sha256": "0400eb0dbb048670ace46463063c948ff1ed9574a9aed5055ca26f4fbef7d7c1",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 958316,
+      "partialPixels": 87141,
+      "opaquePixels": 3119,
+      "transparentRatio": 0.9139213562011719,
+      "visibleRatio": 0.08607864379882812,
+      "visibleBounds": [
+        47,
+        255,
+        996,
+        755
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "compositeContribution": 0.06740856170654297
+    }
+  ],
+  "sdfs": [
+    {
+      "index": 0,
+      "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Library\\Bee\\Android\\Prj\\IL2CPP\\Gradle\\launcher\\src\\main\\res\\drawable\\icon_3d_sdf_0.png",
+      "sha256": "2bf78185e4a1975aca2b77e2ff831cbd3d2b0f7b28931fe020730e50bc96b748",
+      "alphaSha256": "f5fb04aa5b882706b9309e885f19477261336ef76a150c3b4d3489dfac3953ec",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialPixels": 0,
+      "opaquePixels": 1048576,
+      "transparentRatio": 0.0,
+      "visibleRatio": 1.0,
+      "visibleBounds": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "expectedBounds": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "coverageDrift": 0.0,
+      "outsidePixels": 0,
+      "missingPixels": 0
+    },
+    {
+      "index": 1,
+      "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Library\\Bee\\Android\\Prj\\IL2CPP\\Gradle\\launcher\\src\\main\\res\\drawable\\icon_3d_sdf_1.png",
+      "sha256": "a08f3c458c4d6e480e048a85741b3a69ffc723262a9748a06e32b38856a655e8",
+      "alphaSha256": "bc9bcae5720fd419c6edf0ab01495a94a4a43a5b0c4dfe1d80731ea9be7ca657",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        176
+      ],
+      "transparentPixels": 1012979,
+      "partialPixels": 35597,
+      "opaquePixels": 0,
+      "transparentRatio": 0.9660520553588867,
+      "visibleRatio": 0.03394794464111328,
+      "visibleBounds": [
+        114,
+        96,
+        923,
+        900
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expectedBounds": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "coverageDrift": 0.6870143118605418,
+      "outsidePixels": 0,
+      "missingPixels": 228975
+    },
+    {
+      "index": 2,
+      "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Library\\Bee\\Android\\Prj\\IL2CPP\\Gradle\\launcher\\src\\main\\res\\drawable\\icon_3d_sdf_2.png",
+      "sha256": "f114f37e4e7d259a360baa89dbd5f52d4bcb73fcd8ce0b93030edf69d80a301d",
+      "alphaSha256": "f66c812589490b95e5da4a20825b0986e231e67d9b2bc79517a708a1692d78b8",
+      "size": [
+        1024,
+        1024
+      ],
+      "alphaRange": [
+        0,
+        159
+      ],
+      "transparentPixels": 982245,
+      "partialPixels": 66331,
+      "opaquePixels": 0,
+      "transparentRatio": 0.936741828918457,
+      "visibleRatio": 0.06325817108154297,
+      "visibleBounds": [
+        76,
+        429,
+        955,
+        567
+      ],
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expectedBounds": [
+        47,
+        255,
+        996,
+        755
+      ],
+      "coverageDrift": 0.08386882339906936,
+      "outsidePixels": 0,
+      "missingPixels": 7570
+    }
+  ],
+  "comparisons": [
+    {
+      "layers": [
+        0,
+        1
+      ],
+      "shapeDifference": 0.6821498870849609,
+      "sameSdfAlpha": false
+    },
+    {
+      "layers": [
+        0,
+        2
+      ],
+      "shapeDifference": 0.9139213562011719,
+      "sameSdfAlpha": false
+    },
+    {
+      "layers": [
+        1,
+        2
+      ],
+      "shapeDifference": 0.9205561983597449,
+      "sameSdfAlpha": false
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    {
+      "code": "SDF_COVERAGE",
+      "message": "Inspect the SDF overlay: coverage differs beyond the edge margin.",
+      "index": 1,
+      "ratio": 0.6870143118605418
+    },
+    {
+      "code": "SDF_COVERAGE",
+      "message": "Inspect the SDF overlay: coverage differs beyond the edge margin.",
+      "index": 2,
+      "ratio": 0.08386882339906936
+    }
+  ],
+  "policy": {
+    "sdfSize": 1024,
+    "alphaCeiling": 200,
+    "edgeMarginPixels": 2,
+    "materialDrift": 0.05
+  },
+  "fallback": {
+    "path": "C:\\Users\\willp\\OneDrive\\Desktop\\Pico\\Unity Project\\Pico Project\\Library\\Bee\\Android\\Prj\\IL2CPP\\Gradle\\launcher\\src\\main\\res\\mipmap-xxxhdpi\\ic_spatial_launcher.png",
+    "sha256": "e92cd0cc81202db9e99bf2980f8621aeb20a32f9591d0e33cf6faa1460cebb72",
+    "size": [
+      1024,
+      1024
+    ],
+    "alphaRange": [
+      255,
+      255
+    ],
+    "transparentPixels": 0,
+    "partialPixels": 0,
+    "opaquePixels": 1048576,
+    "transparentRatio": 0.0,
+    "visibleRatio": 1.0,
+    "visibleBounds": [
+      0,
+      0,
+      1024,
+      1024
+    ],
+    "cornerAlpha": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "compositeDifference": 0.0
+  }
+}

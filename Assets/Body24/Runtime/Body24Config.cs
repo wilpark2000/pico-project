@@ -16,7 +16,8 @@ namespace Body24
         [HideInInspector] public float operatorReach = .30f; // Legacy serialized value; defaults now follow the lane edge.
         public float operatorLaneGap = .05f;
         [Header("Presence")]
-        public float headRiseLimit = .38f, headDropLimit = .30f, backwardLimit = .5f, lateralLimit = .6f;
+        public float headRiseLimit = .38f, headDropLimit = .30f;
+        [Min(.01f)] public float headRadius = .28f;
         public float presenceGrace = .65f, presenceHysteresis = .06f;
         [Header("Presentation")]
         public float followDistance = .6f, snapAngle = 20, followSpeed = 7, mergeSeconds = .35f;

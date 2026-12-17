@@ -69,10 +69,13 @@ namespace Body24.Editor
             }
             Check(!app.footer.gameObject.activeSelf && app.footer.text=="","Hold/lift footer stays removed");
             Check(!app.actions[4].gameObject.activeSelf && !app.actions[5].gameObject.activeSelf,"Reach plus/minus buttons are replaced by pinch sliders");
-            Check(app.actions[7].transform.localPosition.x<0 && app.actions[7].transform.localPosition.y>0 && app.actions[7].jelly.color.r>app.actions[7].jelly.color.g*2,"Back is red in the upper-left corner");
+            var back=app.uiLayout.settingsBackButton;
+            Check(back.transform.localPosition.x<0 && back.transform.localPosition.y>0 && back.jelly.color.r>back.jelly.color.g*2,"Back is red in the upper-left corner");
             Check(app.uiLayout.maximumTitle.gameObject.activeInHierarchy && app.uiLayout.operatorTitle.gameObject.activeInHierarchy,"Settings has both requested section titles");
-            for(int i=0;i<app.actions.Length;i++)if(app.actions[i].gameObject.activeSelf && app.actions[i].caption)
-                Check(app.actions[i].caption.gameObject.activeSelf==(i==6),"Only Recalibrate retains a button caption: "+i);
+            var settingsButtons=new System.Collections.Generic.List<HoldTarget>(app.uiLayout.maximumNumberButtons);
+            settingsButtons.Add(app.uiLayout.recalibrateButton);settingsButtons.Add(back);
+            foreach(var button in settingsButtons)if(button.gameObject.activeSelf && button.caption)
+                Check(button.caption.gameObject.activeSelf==(button==app.uiLayout.recalibrateButton),"Only Recalibrate retains a button caption: "+button.name);
             var sliders=app.operatorAdjuster;
             Check(sliders.previews[0].OutlineOnly && sliders.previews[0].color.a<1 && sliders.previews[1].OutlineOnly,"Both operator previews are translucent empty rounded outlines");
             float inner=app.NumberGridHalfWidth+app.OperatorHalfWidth+.08f;
@@ -120,7 +123,7 @@ namespace Body24.Editor
             Call("Operator",0,false);Call("Number",1,false);yield return Wait(app.config.mergeSeconds+.12f);Call("Number",2,false);
             Check(app.cards[0].jelly.color==app.config.combinedFill && app.cards[2].jelly.color==app.config.selectedFill,"Combined numbers become lavender when another green-highlighted number is selected");
             app.input.head.transform.position+=Vector3.up*.7f;app.input.Inject(default,default,true);yield return Wait(app.config.presenceGrace+.18f);
-            Check(app.State==AppState.Paused && app.okPrompt.activeInHierarchy && app.uiLayout.endSessionBadge.activeInHierarchy,"Leaving the head zone shows the OK gesture and End session label");
+            Check(app.State==AppState.Paused && app.uiLayout.pauseZone.endSessionUI.activeInHierarchy && !app.instructionPanel.activeSelf,"Classic pause shows the anchored OK gesture and hides the head-following panel");
             Check(!app.actions[7].gameObject.activeSelf && app.actions[7].action==null,"Pause has no overlapping quit button");
             Check(!app.countdown.gameObject.activeInHierarchy && app.countdown.text=="","OK gesture has no visible countdown timer");
             var badge=(RectTransform)app.uiLayout.endSessionBadge.transform;var prompt=(RectTransform)app.okPrompt.transform;

@@ -13,8 +13,35 @@ namespace Body24
         public GameObject calibrationUI, settingsHeadings;
         public TMP_Text pauseMessage, maximumTitle, operatorTitle;
         public GameObject endSessionBadge;
+        public ClassicPauseZone pauseZone;
+        public ProgressTracker progressTracker;
         public RectTransform resultsUI;
         public HoldTarget resultsMenuButton;
+        public TMP_Text resultTimeValue, resultScoreValue, resultPuzzlesValue, resultAverageValue;
+        public bool HasSeparateResultValues=>resultTimeValue && resultScoreValue && resultPuzzlesValue && resultAverageValue;
+        public void SetResultValues(string time,string score,string puzzles,string average)
+        {
+            resultTimeValue.text=time;resultScoreValue.text=score;
+            resultPuzzlesValue.text=puzzles;resultAverageValue.text=average;
+        }
+        public HoldTarget[] maximumNumberButtons=new HoldTarget[4];
+        public HoldTarget recalibrateButton, settingsBackButton;
+        public TMP_Text settingsTitle;
+        public GameObject mainMenuUI;
+        public TMP_Text menuTitle, menuSubtitle;
+        public UnityEngine.UI.Image menuLogo, sessionLogo;
+        public HoldTarget playButton, tutorialButton, menuSettingsButton;
+        public GameObject gameModeUI;
+        public TMP_Text modeTitle, modeSubtitle;
+        public HoldTarget classicButton, practiceButton, modeBackButton;
+        public bool IsModeTarget(HoldTarget target)=>target==classicButton || target==practiceButton || target==modeBackButton;
+        public bool IsMainMenuTarget(HoldTarget target)=>target==playButton || target==tutorialButton || target==menuSettingsButton;
+        public bool IsSettingsTarget(HoldTarget target)
+        {
+            if(target==recalibrateButton || target==settingsBackButton)return true;
+            foreach(var button in maximumNumberButtons)if(button==target)return true;
+            return false;
+        }
         Transform sessionPivot;
         Quaternion sessionRotationInPlayzone;
         public void Initialize(Body24App owner)
@@ -37,13 +64,7 @@ namespace Body24
                 foreach(var name in new[]{"LeftHandOutline","RightHandOutline","CalibrationProgress"})
                 {var child=app.instructionPanel.transform.Find(name);if(child) child.gameObject.SetActive(false);}
             }
-            if(!settingsHeadings)
-            {
-                settingsHeadings=new GameObject("Settings Sections",typeof(RectTransform));
-                settingsHeadings.transform.SetParent(app.cards[0].transform.parent,false);
-                maximumTitle=Heading("Maximum Number Title","MAXIMUM NUMBER",210);
-                operatorTitle=Heading("Operator Offset Title","OPERATOR OFFSET\nADJUSTMENT",-30);
-            }
+            if(!settingsHeadings) Debug.LogError("Assign the scene-owned Settings UI before starting BODY24.",this);
             if(!endSessionBadge)
             {
                 endSessionBadge=new GameObject("End Session Label",typeof(RectTransform),typeof(CanvasRenderer),typeof(Body24.UIEffects.JellyButtonGraphic));
@@ -56,13 +77,6 @@ namespace Body24
             }
             endSessionBadge.SetActive(false);
             AnchorGroups();
-        }
-        TMP_Text Heading(string name,string text,float y)
-        {
-            var go=new GameObject(name,typeof(RectTransform),typeof(TextMeshProUGUI)); go.transform.SetParent(settingsHeadings.transform,false);
-            var label=go.GetComponent<TextMeshProUGUI>(); label.font=app.title.font; label.fontSize=28;
-            label.alignment=TextAlignmentOptions.Center;label.color=new Color(.9f,.96f,.94f,1);label.text=text;label.raycastTarget=false;
-            label.rectTransform.sizeDelta=new Vector2(580,80);label.rectTransform.anchoredPosition=new Vector2(0,y);return label;
         }
         public void AnchorGroups()
         {
@@ -78,7 +92,8 @@ namespace Body24
             pivot.SetPositionAndRotation(
                 app.frame.TransformPoint(new Vector3(0,0,app.StandingHeight)),
                 app.frame.rotation*sessionRotationInPlayzone);
-            if(resultsUI) resultsUI.SetPositionAndRotation(app.frame.TransformPoint(new Vector3(0,.002f,app.StandingHeight-.12f)),app.frame.rotation*Quaternion.Euler(90,0,0));
+            // Results inherit the playzone through Ground Canvas; retain their authored local pose.
+            if(progressTracker)progressTracker.FollowPlayzone();
         }
         public void ApplyState(AppState state)
         {
@@ -90,15 +105,23 @@ namespace Body24
             app.title.transform.parent.gameObject.SetActive(floor);
             if(resultsUI) resultsUI.gameObject.SetActive(state==AppState.Results);
             if(endSessionBadge) endSessionBadge.SetActive(state==AppState.Paused);
-            calibrationUI.SetActive(setup); app.instructionPanel.SetActive(state==AppState.Paused);
+            calibrationUI.SetActive(setup); app.instructionPanel.SetActive(state==AppState.Paused && !app.ClassicPause);
+            if(pauseZone)pauseZone.Refresh(app);
             settingsHeadings.SetActive(state==AppState.Settings);
-            app.title.gameObject.SetActive(floor && state!=AppState.PlankStart && state!=AppState.Results);
+            if(mainMenuUI) mainMenuUI.SetActive(state==AppState.Menu);
+            if(gameModeUI) gameModeUI.SetActive(state==AppState.Modes);
+            if(progressTracker)progressTracker.ApplyState(state);
+            app.title.gameObject.SetActive(floor && !app.ClassicPause && state!=AppState.PlankStart && state!=AppState.Results && state!=AppState.Settings && state!=AppState.Menu && state!=AppState.Modes);
             app.title.text=state==AppState.Settings ? "SETTINGS" : state==AppState.Modes ? "CHOOSE A MODE" : "BODY <color=#64FFC0>24</color>";
-            app.instruction.gameObject.SetActive(floor && state!=AppState.Settings && state!=AppState.PlankStart && state!=AppState.Results);
+            // Keep the original TMP references for fonts and pivots; scene-owned images render the branding.
+            if(sessionLogo)app.title.enabled=false;
+            if(menuLogo)menuTitle.enabled=false;
+            app.instruction.gameObject.SetActive(floor && !app.ClassicPause && state!=AppState.Settings && state!=AppState.PlankStart && state!=AppState.Results && state!=AppState.Menu && state!=AppState.Modes);
             app.scoreLabel.gameObject.SetActive(session || state==AppState.Paused);
             app.timerLabel.gameObject.SetActive(session || state==AppState.Paused);
             app.tapLabel.gameObject.SetActive(false);
             app.resultsLabel.gameObject.SetActive(state==AppState.Results);
+            if(HasSeparateResultValues) app.resultsLabel.enabled=false;
             app.countdown.gameObject.SetActive(state==AppState.PlankStart);
             app.footer.gameObject.SetActive(false);
             if(Application.isPlaying && app.scoreFeedback && app.scoreFeedback.holdCaptionTemplate) app.scoreFeedback.holdCaptionTemplate.gameObject.SetActive(false);

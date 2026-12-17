@@ -19,6 +19,12 @@ namespace Body24
         public void Initialize(Body24App application)
         {
             app=application;
+            if(Application.isPlaying)
+            {
+                if(!previewCanvas || !marker || lines.Length<2 || !lines[0] || !lines[1] || previews.Length<2 || !previews[0] || !previews[1])
+                {Debug.LogError("Assign the scene-owned operator slider objects before starting BODY24.",this);enabled=false;return;}
+                Layout();return;
+            }
             if(!previewCanvas)
             {
                 var go=new GameObject("Operator Offset Preview",typeof(RectTransform),typeof(Canvas));go.transform.SetParent(app.frame,false);

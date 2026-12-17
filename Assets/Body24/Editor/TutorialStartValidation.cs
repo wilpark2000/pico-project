@@ -45,13 +45,13 @@ namespace Body24.Editor
             Application.runInBackground=true;app.input.Inject(default,default,true);
             app.input.head.transform.position=app.frame.TransformPoint(new Vector3(0,.65f,.1f));
             Enter(AppState.Placement);Enter(AppState.Menu);
-            app.actions[1].action(false);yield return Wait(.08f);
+            app.uiLayout.tutorialButton.action(false);yield return Wait(.08f);
             Check(app.State==AppState.PlankStart && app.ShowHandPlacements && app.guides.leftLane.gameObject.activeInHierarchy && app.guides.rightLane.gameObject.activeInHierarchy,"Menu tutorial shows both placement guides instead of only Cancel");
             app.actions[7].action(false);yield return Wait(.08f);
             Check(app.State==AppState.Menu && !app.guides.leftLane.gameObject.activeSelf && !app.guides.rightLane.gameObject.activeSelf,"Cancel returns to the menu with lanes hidden");
             foreach(var origin in new[]{AppState.TutorialOffer,AppState.Menu})
             {
-                app.input.Inject(default,default,true);Enter(origin);app.actions[origin==AppState.TutorialOffer?0:1].action(false);
+                app.input.Inject(default,default,true);Enter(origin);(origin==AppState.TutorialOffer ? app.actions[0] : app.uiLayout.tutorialButton).action(false);
                 yield return Wait(.08f);
                 Check(app.State==AppState.PlankStart && app.guides.leftLane.gameObject.activeInHierarchy && app.guides.rightLane.gameObject.activeInHierarchy,"Visible tutorial hand placement from "+origin);
                 float z=PlayzoneView.LaneCenterDepth(app.StandingHeight);

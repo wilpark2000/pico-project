@@ -31,6 +31,12 @@ namespace Body24
         public Vector3 authoredGameplayCentre;
         public AppState PresentationState => !Application.isPlaying && uiLayout && uiLayout.previewEnabled ? uiLayout.previewState : State;
         public bool ShowHandPlacements => PresentationState==AppState.PlankStart;
+        public bool ClassicPause => PresentationState==AppState.Paused && (!Application.isPlaying || resumeState==AppState.Classic);
+        public float PauseSecondsRemaining => Application.isPlaying ? Mathf.Max(0,pauseLeft) : 15;
+        public float HeadSearchRadius => config.headRadius;
+        public Vector3 HeadSearchGroundCenter => frame.TransformPoint(Application.isPlaying
+            ? new Vector3(plankHead.x,0,plankHead.z)
+            : new Vector3(0,0,StandingHeight-.55f));
         public float PlayzoneVerticalOffset { get; private set; }
         public TMP_Text title, instruction, timerLabel, scoreLabel, tapLabel, footer, countdown, resultsLabel, reward;
         public UnityEngine.UI.Image instructionBackground;
@@ -113,7 +119,7 @@ namespace Body24
         }
         void InitializeButtonEffects()
         {
-            foreach(var target in contact.targets) if(target) {target.highlightedFill=config.selectedFill;target.ApplyJellyStyle(config.ink,config.mint);}
+            foreach(var target in contact.targets) if(target && (!uiLayout || (!uiLayout.IsSettingsTarget(target) && !uiLayout.IsMainMenuTarget(target) && !uiLayout.IsModeTarget(target) && target!=uiLayout.resultsMenuButton && (!uiLayout.progressTracker || !uiLayout.progressTracker.Owns(target))))) {target.highlightedFill=config.selectedFill;target.ApplyJellyStyle(config.ink,config.mint);}
             if(!skip)
             {
                 skip=Instantiate(reset,reset.transform.parent); skip.name="SkipButton";
@@ -171,6 +177,7 @@ namespace Body24
                 contact.suspended = busy || !input.HeadValid;
                 if (input.HeadValid) { if (!Puzzle.Solved) PuzzleSeconds += dt; if (State == AppState.Classic) SessionSeconds += dt; }
                 int timeRewards=holdTimeRewards.Tick(State==AppState.Classic && present && input.HeadValid,dt);
+                if(State==AppState.Classic && present && input.HeadValid)TrainingHistory.AddHold(dt);
                 for(int i=0;i<timeRewards;i++) AwardHoldTimePoints();
                 UpdateHUD();
                 if (!busy && !Tutorial && Puzzle.Combinations == 0 && !contact.Holding) UpdateTaps();
@@ -198,6 +205,8 @@ namespace Body24
         }
         void Enter(AppState state)
         {
+            if(Application.isPlaying && (state==AppState.Menu || state==AppState.Results || state==AppState.Paused))TrainingHistory.Save();
+            if(Application.isPlaying && state==AppState.Menu)TrainingHistory.MarkUsage();
             if (State == AppState.Practice && state != AppState.Practice)
                 GetComponent<Practice24Mode>()?.End();
             if (state == AppState.Paused)
@@ -208,12 +217,12 @@ namespace Body24
             foreach (var card in cards) card.gameObject.SetActive(false);
             foreach (var op in operators) op.gameObject.SetActive(false);
             foreach (var button in actions) { button.gameObject.SetActive(false); button.action = null; }
-            reset.gameObject.SetActive(false); timerLabel.text = scoreLabel.text = tapLabel.text = countdown.text = resultsLabel.text = "";
+            reset.gameObject.SetActive(false); timerLabel.text = scoreLabel.text = tapLabel.text = countdown.text = "";
             if(skip) skip.gameObject.SetActive(false);
             reward.gameObject.SetActive(false);
-            okPrompt.SetActive(state == AppState.Placement || state == AppState.Paused);
+            okPrompt.SetActive(state == AppState.Placement || (state == AppState.Paused && !ClassicPause));
             okProgress.fillAmount = 0;
-            instructionPanel.SetActive(state == AppState.Paused);
+            instructionPanel.SetActive(state == AppState.Paused && !ClassicPause);
             footer.text = ""; footer.gameObject.SetActive(false);
             guides.ShowLanes(ShowHandPlacements);
             title.text = "BODY <color=#64FFC0>24</color>";
@@ -240,16 +249,14 @@ namespace Body24
                     Button(1, "SKIP", "Straight to the menu", () => { SeenTutorial(); Enter(AppState.Menu); });
                     break;
                 case AppState.Menu:
-                    instruction.text = "MIND IN FOCUS. BODY IN BALANCE.";
-                    Button(0, "PLAY", "Make 24. Hold your plank.", () => Enter(AppState.Modes));
-                    Button(1, "TUTORIAL", "Two guided rounds", () => Begin(AppState.Tutorial1));
-                    Button(2, "SETTINGS", "Reach · numbers · playzone", () => Enter(AppState.Settings));
+                    uiLayout.playButton.action=_=>Enter(AppState.Modes);
+                    uiLayout.tutorialButton.action=_=>Begin(AppState.Tutorial1);
+                    uiLayout.menuSettingsButton.action=_=>Enter(AppState.Settings);
                     break;
                 case AppState.Modes:
-                    instruction.text = "CHOOSE YOUR PACE";
-                    Button(0, "CLASSIC", "Endless solvable puzzles", () => Begin(AppState.Classic));
-                    Button(1, "24 PRACTICE", "Relaxed fingertip play", StartPractice);
-                    Button(2, "BACK", "", () => Enter(AppState.Menu));
+                    uiLayout.classicButton.action=_=>Begin(AppState.Classic);
+                    uiLayout.practiceButton.action=_=>StartPractice();
+                    uiLayout.modeBackButton.action=_=>Enter(AppState.Menu);
                     break;
                 case AppState.Practice:
                     contact.suspended = true;
@@ -257,9 +264,7 @@ namespace Body24
                     break;
                 case AppState.Settings:
                     instruction.text = "";
-                    for (int i = 0; i < 4; i++) { int n = i + 10; Button(i, n.ToString(), "", () => { MaximumNumber = n; PlayerPrefs.SetInt("BODY24.Max", n); PlayerPrefs.Save(); Enter(AppState.Settings); }); actions[i].Highlight(n==MaximumNumber,config.mint); }
-                    Button(6, "RECALIBRATE", "Measure a new playzone", () => Enter(AppState.Calibration));
-                    Button(7, "BACK", "Save and return", () => Enter(AppState.Menu));
+                    BindSettings();
                     break;
                 case AppState.PlankStart:
                     stableSeconds = 0; startAnnounced = false;
@@ -279,7 +284,13 @@ namespace Body24
                     break;
                 case AppState.Results:
                     instruction.text = "SESSION COMPLETE";
-                    resultsLabel.text = "ACTIVE TIME   " + Clock(SessionSeconds) + "\n\nSCORE   " + TotalScore + "\n\nPUZZLES   " + SolvedCount + "\n\nAVERAGE SOLVE   " + (SolvedCount == 0 ? "—" : (solvedSeconds / SolvedCount).ToString("0.0") + " s");
+                    if(Application.isPlaying)
+                    {
+                        var average=SolvedCount==0 ? "—" : (solvedSeconds/SolvedCount).ToString("0.0")+" s";
+                        if(uiLayout.HasSeparateResultValues)
+                            uiLayout.SetResultValues(Clock(SessionSeconds),TotalScore.ToString(),SolvedCount.ToString(),average);
+                        else resultsLabel.text="Time: "+Clock(SessionSeconds)+"\n\nScore: "+TotalScore+"\n\nPuzzles: "+SolvedCount+"\n\nAverage solve: "+average;
+                    }
                     if(uiLayout.resultsMenuButton)
                     {
                         uiLayout.resultsMenuButton.activateOnPress=true;
@@ -323,13 +334,11 @@ namespace Body24
             button.SetFaceColor(config.ink); button.SetCombined(false); button.Highlight(false,config.mint);
             // Menus use the playzone centre, independently of the in-plank game position.
             Vector3 p;
-            if (State == AppState.Settings)
-                p = index < 4 ? new Vector3((index - 1.5f) * 200, 105, 0) : new Vector3(0,-330,0);
-            else if (State == AppState.Menu) p = new Vector3(0, 120 - index * 155, 0);
+            if (State == AppState.Menu) p = new Vector3(0, 120 - index * 155, 0);
             else if (State == AppState.TutorialOffer || State == AppState.Modes) p = new Vector3(0, 85 - index * 155, 0);
             else p = Vector3.zero;
             button.transform.localPosition = p;
-            button.SetSize(State == AppState.Settings ? new Vector2(index < 4 ? 180 : 390, 110) : new Vector2(570, 120));
+            button.SetSize(new Vector2(570,120));
             if(text=="CANCEL")
             {
                 button.SetSize(new Vector2(320,100));
@@ -343,6 +352,18 @@ namespace Body24
                 button.transform.localPosition=new Vector3(-450,330,0);button.SetSize(new Vector2(180,70));
                 button.SetFaceColor(new Color(.27f,.045f,.065f,.97f)); if(button.jelly) button.jelly.Accent=new Color(1,.23f,.28f,1);
             }
+        }
+        void BindSettings()
+        {
+            for(int i=0;i<4;i++)
+            {
+                int n=i+10;var button=uiLayout.maximumNumberButtons[i];
+                if(!button){Debug.LogError("Assign all four scene-owned maximum-number buttons.",this);return;}
+                button.action=_=>{MaximumNumber=n;PlayerPrefs.SetInt("BODY24.Max",n);PlayerPrefs.Save();Enter(AppState.Settings);};
+                button.Fill(0);button.Highlight(n==MaximumNumber,button.jelly ? button.jelly.Accent : config.mint);
+            }
+            uiLayout.recalibrateButton.action=_=>Enter(AppState.Calibration);
+            uiLayout.settingsBackButton.action=_=>Enter(AppState.Menu);
         }
         void AdjustReach(float delta)
         {
@@ -405,7 +426,14 @@ namespace Body24
             // Use a true central canvas origin; eliminate the old 650-pixel offset.
             for (int i = 0; i < canvas.childCount; i++)
                 if (canvas.GetChild(i) is RectTransform rect)
+                {
+                    if(uiLayout && uiLayout.settingsHeadings && rect==uiLayout.settingsHeadings.transform)continue;
+                    if(uiLayout && uiLayout.mainMenuUI && rect==uiLayout.mainMenuUI.transform)continue;
+                    if(uiLayout && uiLayout.gameModeUI && rect==uiLayout.gameModeUI.transform)continue;
+                    if(uiLayout && uiLayout.resultsUI && rect==uiLayout.resultsUI)continue;
+                    if(uiLayout && uiLayout.progressTracker && rect==uiLayout.progressTracker.transform)continue;
                     rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
+                }
             guides.transform.localPosition = Vector3.zero;
             guides.Layout(StandingHeight, PlayzoneHalfWidth, LaneHalfWidth);
             for (int i = 0; i < cards.Length; i++)
@@ -489,6 +517,7 @@ namespace Body24
         {
             // Child RectTransforms are authored in the scene. Only move the group anchor.
             if(uiLayout) uiLayout.AnchorGroups();
+            if(uiLayout && uiLayout.pauseZone) uiLayout.pauseZone.Refresh(this);
             if (instructionBackground)
             {
                 instructionBackground.enabled = instruction.gameObject.activeInHierarchy && !string.IsNullOrEmpty(instruction.text);
@@ -535,7 +564,9 @@ namespace Body24
             if (!input.HeadValid) return false;
             Vector3 p = frame.InverseTransformPoint(input.head.transform.position) - plankHead;
             float margin = returning ? -config.presenceHysteresis : 0;
-            return p.y < config.headRiseLimit + margin && p.y > -config.headDropLimit - margin && p.z > -config.backwardLimit - margin && Mathf.Abs(p.x) < config.lateralLimit + margin && p.z < .65f + margin;
+            float radius=Mathf.Max(0,config.headRadius+margin);
+            return p.y < config.headRiseLimit + margin && p.y > -config.headDropLimit - margin &&
+                p.x*p.x+p.z*p.z < radius*radius;
         }
         void Resume()
         {
@@ -549,6 +580,7 @@ namespace Body24
                 reward.gameObject.SetActive(pausedReward); reset.gameObject.SetActive(true); if(skip) skip.gameObject.SetActive(false); contact.suspended = true; UpdateHints();
             }
             else ShowPuzzle();
+            if(uiLayout)uiLayout.ApplyState(State);
         }
         void EndPaused() { StopAllCoroutines(); busy = false; Enter(resumeState == AppState.Classic ? AppState.Results : AppState.Menu); }
         void SeenTutorial() { PlayerPrefs.SetInt("BODY24.TutorialSeen", 1); PlayerPrefs.Save(); }
@@ -625,7 +657,10 @@ namespace Body24
             if (!Puzzle.Solved || State != AppState.Classic) return;
             pendingPoints = Solver24.Score(Puzzle.Bonuses, PuzzleSeconds);
             TotalScore += pendingPoints; SolvedCount++; solvedSeconds += PuzzleSeconds;
+            if(Application.isPlaying)TrainingHistory.AddSolve(PuzzleSeconds);
         }
+        void OnApplicationPause(bool paused){if(paused)TrainingHistory.Save();}
+        void OnApplicationQuit(){TrainingHistory.Save();}
         IEnumerator AnimateMerge(int source, int destination, string text)
         {
             if(audioFeedback) audioFeedback.Play(audioFeedback.combine);
